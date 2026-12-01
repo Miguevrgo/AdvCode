@@ -1,0 +1,37 @@
+import std.os;
+import day01;
+
+const RUNS: usize = 101;
+const BUDGET_NS: u64 = 1_000_000_000;
+
+// `-- <day>` prints that day's answers (no day or 0 for all). With `bench`
+// after the day (what the launcher runs), each day runs RUNS times or for
+// BUDGET_NS, whichever ends first, printing the day and its median time in
+// nanoseconds.
+fn main() {
+    const args = os::args();
+    const only = if args.len() > 1 { args[1].parse().unwrap() } else { 0 };
+    const bench = args.len() > 2;
+    measure(1, only, bench, day01::run);
+    // measure(2, only, bench, day02::run);
+}
+
+fn measure(day: i32, only: i32, bench: bool, run: fn() String) {
+    if only != 0 && only != day {
+        return;
+    }
+    if !bench {
+        println("Day {}: {}", day, run());
+        return;
+    }
+    var times: Vec<u64> = Vec.new();
+    var spent: u64 = 0;
+    while times.len() < RUNS && spent < BUDGET_NS {
+        const clock = os::Clock.now();
+        var _ = run();
+        times.push(clock.elapsed());
+        spent += times[times.len() - 1];
+    }
+    times.sort();
+    println("{} {}", day, times[times.len() / 2]);
+}

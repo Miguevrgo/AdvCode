@@ -10,7 +10,7 @@ pub fn run() {
         ranges.push(left..right + 1);
     }
 
-    ranges.sort_unstable_by(|r1, r2| r1.start.cmp(&r2.start));
+    ranges.sort_unstable_by_key(|r1| r1.start);
 
     let p1 = ingredients
         .lines()

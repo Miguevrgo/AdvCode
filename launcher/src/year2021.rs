@@ -9,7 +9,7 @@ pub fn run(only: Option<u32>) -> Result<(), Box<dyn Error>> {
     let zeru = env::var_os("ZERU").unwrap_or_else(|| "zeru".into());
     let output = Command::new(&zeru)
         .args(["run", "--release-fast", "main.zr", "--"])
-        .arg(only.unwrap_or(0).to_string())
+        .args([only.unwrap_or(0).to_string().as_str(), "bench"])
         .current_dir(&source_dir)
         .output()
         .map_err(|error| format!("Could not start {}: {error}", zeru.to_string_lossy()))?;

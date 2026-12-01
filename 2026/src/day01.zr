@@ -1,0 +1,27 @@
+import std.fs;
+import std.os;
+import std.math;
+import std.net;
+import std.regex;
+import std.term;
+import std.collections.hashmap::{HashMap};
+
+fn solve(input: str) (i32, i32) {
+    var counts = HashMap.new();
+
+    for line in input.lines().map(fn(line) line.parse().unwrap()) {
+        *counts.get_or_insert(line, 0) += 1;
+    }
+
+    var vec = counts.entries();
+    vec.sort_by_key(fn(elem) elem.1);
+    const part2 = vec[..3].map(fn(elem) elem.0).product();
+    vec.reverse();
+
+    return (vec[..3].map(fn(elem) elem.0).product(), part2);
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day01.txt");
+    return format("{} {}", solve(INPUT).0, solve(INPUT).1);
+}
