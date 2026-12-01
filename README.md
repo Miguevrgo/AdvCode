@@ -26,7 +26,7 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 
 | Day | Problem | Solution | Benchmark (μs) |
 | --- | --- | --- | --: |
-| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | [Source](2026/src/day01.zr) | 37 |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | [Source](2026/src/day01.zr) | 20 |
 
 ## 2025
 

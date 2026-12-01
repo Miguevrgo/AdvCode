@@ -1,9 +1,4 @@
 import std.fs;
-import std.os;
-import std.math;
-import std.net;
-import std.regex;
-import std.term;
 import std.collections.hashmap::{HashMap};
 
 fn solve(input: str) (i32, i32) {
@@ -23,5 +18,5 @@ fn solve(input: str) (i32, i32) {
 
 pub fn run() String {
     const INPUT: str = fs::embed_file("../input/day01.txt");
-    return format("{} {}", solve(INPUT).0, solve(INPUT).1);
+    return format("{}", solve(INPUT));
 }
