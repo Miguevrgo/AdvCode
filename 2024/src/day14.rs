@@ -24,16 +24,17 @@ pub fn run() {
         .collect();
 
     for i in 1.. {
-        robots.chunks_exact_mut(4).for_each(|chunk| {
-            if let [x1, x2, v1, v2] = chunk {
-                *x1 = (*x1 + *v1).rem_euclid(TILE_WIDTH);
-                *x2 = (*x2 + *v2).rem_euclid(TILE_HEIGHT);
-            }
+        robots.as_chunks_mut::<4>().0.iter_mut().for_each(|chunk| {
+            let [x1, x2, v1, v2] = chunk;
+            *x1 = (*x1 + *v1).rem_euclid(TILE_WIDTH);
+            *x2 = (*x2 + *v2).rem_euclid(TILE_HEIGHT);
         });
 
         if i == 100 {
             let robots_tuples: Vec<_> = robots
-                .chunks_exact(4)
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
                 .map(|chunk| {
                     (
                         chunk[0] as i64,
@@ -49,7 +50,9 @@ pub fn run() {
 
         let mut positions = HashSet::new();
         let all_unique = robots
-            .chunks_exact(4)
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
             .map(|chunk| (chunk[0], chunk[1]))
             .all(|pos| positions.insert(pos));
 

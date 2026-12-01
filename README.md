@@ -7,7 +7,8 @@ my skills in the journey.
 - In 2023 I tried to make it in Modern C++
 - In 2024 I tried to make it in Rust
 - In 2025 I tried to make it in Rust
-- I have also tried some other past years, mostly in Rust
+- In 2026 I tried in my Language Zeru.
+- I have also tried some other past years, mostly in Rust or Zeru.
 
 I hope it results useful to anyone wanting to compare solutions and learn new ways of approaching the same problem.
 
@@ -18,7 +19,14 @@ Run `cargo run --release` from the repository root to benchmark all years,
 for its day 5. The 2023 benchmarks use `c++` (override with `CXX`) to compile with
 `-std=c++17 -O3 -march=native -flto`. 2021 is written in Zeru: `2021/src/main.zr`,
 built with `zeru run --release-fast` (override with `ZERU`), times each day in
-process and reports the median of up to 101 runs.
+process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
+`2021/src` prints day 1's answers (no day for all).
+
+## 2026
+
+| Day | Problem | Solution | Benchmark (μs) |
+| --- | --- | --- | --: |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | [Source](2026/src/day01.zr) | 37 |
 
 ## 2025
 

@@ -5,6 +5,7 @@ use gag::Gag;
 
 mod year2021;
 mod year2023;
+mod year2026;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -87,6 +88,14 @@ fn main() {
         measure(10, year2025::day10::run);
         measure(11, year2025::day11::run);
         measure(12, year2025::day12::run);
+    }
+
+    if wants("2026") {
+        println!("\n  2026");
+        if let Err(error) = year2026::run(day) {
+            eprintln!("2026: {error}");
+            std::process::exit(1);
+        }
     }
 
     println!("\n󱐋 Total Time: {:.2?}", total_start.elapsed());
