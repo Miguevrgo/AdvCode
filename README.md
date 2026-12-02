@@ -71,11 +71,6 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 
 ## 2023
 
-Times are the median of five runs on an AMD Ryzen 7 9700X with GCC 16.2.1. Each
-day's time includes reading its input, and Day 1 adds the times for its two
-parts. Compilation and process startup count only toward the launcher's total.
-Day 2 Part 2 and Day 14 are still incomplete.
-
 | Day | Problem | Solution | Benchmark (μs) |
 | --- | --- | --- | --: |
 | 1 | [Trebuchet?!](https://adventofcode.com/2023/day/1) | [Source](2023/Day01/problem1.cpp) | 364 |
