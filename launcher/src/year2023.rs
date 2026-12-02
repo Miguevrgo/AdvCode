@@ -10,11 +10,12 @@ pub fn run(only: Option<u32>) -> Result<(), Box<dyn Error>> {
     let runner = launcher.join("benchmark.cpp");
     let compiler = env::var_os("CXX").unwrap_or_else(|| "c++".into());
     let build = tempfile::tempdir()?;
-    let binary = build.path().canonicalize()?.join("solution");
+    let build_dir = build.path().canonicalize()?;
 
+    // Compile every day in parallel up front; only solve time is measured.
+    let mut days = Vec::new();
     for day in (1..=14).filter(|day| only.is_none_or(|only| only == *day)) {
         let source_dir = launcher.join(format!("../2023/Day{day:02}"));
-        let mut elapsed = Duration::ZERO;
 
         // Day 1 selects its first part at compile time.
         let variants: &[&[&str]] = if day == 1 {
@@ -25,9 +26,11 @@ pub fn run(only: Option<u32>) -> Result<(), Box<dyn Error>> {
 
         File::open(source_dir.join("input.txt"))
             .map_err(|error| format!("Day {day:02}: input.txt: {error}"))?;
-        for variant in variants {
-            let status = Command::new(&compiler)
-                .args(["-std=c++17", "-O3", "-march=native", "-flto"])
+        let mut builds = Vec::new();
+        for (index, variant) in variants.iter().enumerate() {
+            let binary = build_dir.join(format!("day{day:02}_{index}"));
+            let child = Command::new(&compiler)
+                .args(["-std=c++23", "-O3", "-march=native", "-flto"])
                 .arg(format!("-DAOC_SOURCE=\"problem{day}.cpp\""))
                 .args(*variant)
                 .arg("-I")
@@ -35,10 +38,19 @@ pub fn run(only: Option<u32>) -> Result<(), Box<dyn Error>> {
                 .arg(&runner)
                 .arg("-o")
                 .arg(&binary)
-                .status()
+                .spawn()
                 .map_err(|error| {
                     format!("Could not start {}: {error}", compiler.to_string_lossy())
                 })?;
+            builds.push((binary, child));
+        }
+        days.push((day, source_dir, builds));
+    }
+
+    for (day, source_dir, builds) in days {
+        let mut elapsed = Duration::ZERO;
+        for (binary, mut child) in builds {
+            let status = child.wait()?;
             if !status.success() {
                 return Err(format!("Day {day:02}: compilation failed ({status})").into());
             }
