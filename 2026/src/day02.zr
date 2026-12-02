@@ -1,47 +1,42 @@
 import std.fs;
-import std.collections.hashmap::{HashMap};
 
-fn distance(pos: u8, goal: u8, map: &HashMap<(u8, u8), i32>) i32 {
-    return *map.get(&(pos, goal)).unwrap();
-}
+const PATTERN: str = "roygbv";
 
-fn solve(input: str) (i32, i32) {
-    const pattern = "roygbv";
-    var dist = HashMap.new();
-
-    for i, base_ch in pattern {
-        for j, ch in pattern {
-            if i < j {
-                dist.insert((base_ch, ch), (j - i) as i32);
-            } else {
-                dist.insert((base_ch, ch), pattern.len() as i32 - i as i32 + j as i32);
-            }
+fn distances() Array<Array<u16, 26>, 26> {
+    var dist: Array<Array<u16, 26>, 26> = [[0; 26]; 26];
+    for i, a in PATTERN {
+        for j, b in PATTERN {
+            dist[a - 'a'][b - 'a'] = (if i < j { j - i } else { PATTERN.len() + j - i }) as u16;
         }
     }
+    return dist;
+}
 
-    var letter_appearances: u32 = 0;
-    var sum = 0;
-    var prev = 'r' as u8;
+const DIST: Array<Array<u16, 26>, 26> = distances();
+
+fn solve(input: str) (u16, u16) {
+    var letter_appearances = 0;
+    var sum: u16 = 0;
+    var prev: u8 = 'r';
 
     for ch in input {
         letter_appearances |= 1 << (ch - 'a');
-        sum += distance(prev, ch, &dist);
+        sum += DIST[prev - 'a'][ch - 'a'];
         prev = ch;
     }
 
     // part 2
-    const reverse_pattern = "rvbgyo";
-    var part2 = 0;
+    var part2: u16 = 0;
     prev = 'r';
 
-    for ch in reverse_pattern {
+    for ch in "rvbgyo" {
         if (letter_appearances & (1 << (ch - 'a'))) != 0 {
-            part2 += distance(prev, ch, &dist);
+            part2 += DIST[prev - 'a'][ch - 'a'];
             prev = ch;
         }
     }
 
-    part2 += (input.len() as i32 - letter_appearances.count_ones() as i32) * 6;
+    part2 += (input.len() as u16 - letter_appearances.count_ones() as u16) * 6;
 
     return (sum, part2);
 }
