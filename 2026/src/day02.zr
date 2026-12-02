@@ -1,0 +1,52 @@
+import std.fs;
+import std.collections.hashmap::{HashMap};
+
+fn distance(pos: u8, goal: u8, map: &HashMap<(u8, u8), i32>) i32 {
+    return *map.get(&(pos, goal)).unwrap();
+}
+
+fn solve(input: str) (i32, i32) {
+    const pattern = "roygbv";
+    var dist = HashMap.new();
+
+    for i, base_ch in pattern {
+        for j, ch in pattern {
+            if i < j {
+                dist.insert((base_ch, ch), (j - i) as i32);
+            } else {
+                dist.insert((base_ch, ch), pattern.len() as i32 - i as i32 + j as i32);
+            }
+        }
+    }
+
+    var letter_appearances: u32 = 0;
+    var sum = 0;
+    var prev = 'r' as u8;
+
+    for ch in input {
+        letter_appearances |= 1 << (ch - 'a');
+        sum += distance(prev, ch, &dist);
+        prev = ch;
+    }
+
+    // part 2
+    const reverse_pattern = "rvbgyo";
+    var part2 = 0;
+    prev = 'r';
+
+    for ch in reverse_pattern {
+        if (letter_appearances & (1 << (ch - 'a'))) != 0 {
+            part2 += distance(prev, ch, &dist);
+            prev = ch;
+        }
+    }
+
+    part2 += (input.len() as i32 - letter_appearances.count_ones() as i32) * 6;
+
+    return (sum, part2);
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day02.txt").trim();
+    return format("{}", solve(INPUT));
+}
