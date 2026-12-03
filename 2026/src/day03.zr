@@ -1,8 +1,8 @@
 import std.fs;
-// We always have to look right and down if we start 0,0, so we do not duplicate any square
 
 fn solve(input: str) (i32, i32) {
     const map = input.lines();
+    var pos_hits = Vec.new();
     var squares = 0;
 
     for i, row in map {
@@ -10,6 +10,7 @@ fn solve(input: str) (i32, i32) {
         for j, ch in row {
             if ch == '#' {
                 hits.push((i, j));
+                pos_hits.push((i, j));
             }
         }
 
@@ -29,10 +30,25 @@ fn solve(input: str) (i32, i32) {
         }
     }
 
-    // For part 2, maybe rotate the base vectors so the rotated maps are checked as
-    // if they weren't rotated?
+    var part2 = squares;
 
-    return (squares, 0);
+    for (row, col) in pos_hits {
+        for (s_row, s_col) in pos_hits.filter(fn(pos) pos.0 > row && pos.1 > col) {
+            const dist_x = s_col - col;
+            const dist_y = s_row - row;
+
+            if row + dist_x < map.len()
+                && s_row + dist_x < map.len()
+                && col as i32 - dist_y as i32 >= 0
+                && s_col as i32 - dist_y as i32 >= 0
+                && map[row + dist_x][col - dist_y] | map[s_row + dist_x][s_col - dist_y] == '#'
+            {
+                part2 += 1;
+            }
+        }
+    }
+
+    return (squares, part2);
 }
 
 pub fn run() String {

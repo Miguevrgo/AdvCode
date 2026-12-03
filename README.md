@@ -28,6 +28,7 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 | --- | --- | --- | --: |
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | [Source](2026/src/day01.zr) | 20 |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | [Source](2026/src/day02.zr) | 1 |
+| 2 | [Foggy Forest](https://adventofcode.com/2026/day/3) | [Source](2026/src/day03.zr) | 1660 |
 
 ## 2025
 
