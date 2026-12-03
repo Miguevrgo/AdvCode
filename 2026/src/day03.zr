@@ -2,53 +2,40 @@ import std.fs;
 
 fn solve(input: str) (i32, i32) {
     const map = input.lines();
-    var pos_hits = Vec.new();
-    var squares = 0;
+    var hits = Vec.with_capacity(map.len() << 2);
 
-    for i, row in map {
-        var hits = Vec.new();
-        for j, ch in row {
+    for row, line in map {
+        for col, ch in line {
             if ch == '#' {
-                hits.push((i, j));
-                pos_hits.push((i, j));
-            }
-        }
-
-        if hits.len() < 2 {
-            continue;
-        }
-
-        for (_, prev_col) in hits {
-            for (row, col) in hits.filter(fn(pos) pos.1 > prev_col) {
-                const dist = col - prev_col;
-                if row + dist < map.len()
-                    && map[row + dist][prev_col] | map[row + dist][col] == '#'
-                {
-                    squares += 1;
-                }
+                hits.push((row, col));
             }
         }
     }
 
-    var part2 = squares;
+    var part1 = 0;
+    var part2 = 0;
 
-    for (row, col) in pos_hits {
-        for (s_row, s_col) in pos_hits.filter(fn(pos) pos.0 > row && pos.1 > col) {
-            const dist_x = s_col - col;
-            const dist_y = s_row - row;
+    for i, (row, col) in hits {
+        for (n_row, n_col) in hits[i + 1..].filter(fn(pos) pos.1 > col) {
+            const dist_x = n_col - col;
+            const dist_y = n_row - row;
 
-            if row + dist_x < map.len()
-                && s_row + dist_x < map.len()
-                && col as i32 - dist_y as i32 >= 0
-                && s_col as i32 - dist_y as i32 >= 0
-                && map[row + dist_x][col - dist_y] | map[s_row + dist_x][s_col - dist_y] == '#'
+            if dist_y > col {
+                break;
+            }
+
+            if n_row + dist_x < map.len()
+                && map[row + dist_x][col - dist_y] | map[n_row + dist_x][n_col - dist_y] == '#'
             {
+                if dist_y == 0 {
+                    part1 += 1;
+                }
                 part2 += 1;
             }
         }
     }
 
-    return (squares, part2);
+    return (part1, part2);
 }
 
 pub fn run() String {
