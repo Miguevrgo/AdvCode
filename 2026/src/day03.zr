@@ -1,0 +1,41 @@
+import std.fs;
+// We always have to look right and down if we start 0,0, so we do not duplicate any square
+
+fn solve(input: str) (i32, i32) {
+    const map = input.lines();
+    var squares = 0;
+
+    for i, row in map {
+        var hits = Vec.new();
+        for j, ch in row {
+            if ch == '#' {
+                hits.push((i, j));
+            }
+        }
+
+        if hits.len() < 2 {
+            continue;
+        }
+
+        for (_, prev_col) in hits {
+            for (row, col) in hits.filter(fn(pos) pos.1 > prev_col) {
+                const dist = col - prev_col;
+                if row + dist < map.len()
+                    && map[row + dist][prev_col] | map[row + dist][col] == '#'
+                {
+                    squares += 1;
+                }
+            }
+        }
+    }
+
+    // For part 2, maybe rotate the base vectors so the rotated maps are checked as
+    // if they weren't rotated?
+
+    return (squares, 0);
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day03.txt");
+    return format("{}", solve(INPUT));
+}
