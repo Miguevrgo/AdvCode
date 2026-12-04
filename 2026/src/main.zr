@@ -2,6 +2,7 @@ import std.os;
 import day01;
 import day02;
 import day03;
+import day04;
 
 const RUNS: usize = 50;
 const BUDGET_NS: u64 = 1_000_000_000;
@@ -17,6 +18,7 @@ fn main() {
     measure(1, only, bench, day01::run);
     measure(2, only, bench, day02::run);
     measure(3, only, bench, day03::run);
+    measure(4, only, bench, day04::run);
 }
 
 fn measure(day: i32, only: i32, bench: bool, run: fn() String) {
