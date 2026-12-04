@@ -1,44 +1,40 @@
 import std.fs;
-import std.collections.hashset::{HashSet};
-import std.collections.hashmap::{HashMap};
 
 // The idea is to test each combination from i to N to check
 // if with that length a solution is possible, using congruences
-fn instructions(line: str) i32 {
+fn instructions(line: str) usize {
     const N = line.len();
-    var positions = HashSet.new();
+    var positions = Vec.with_capacity(N);
 
     for i, ch in line {
         if ch != '?' {
-            var _ = positions.insert((i, ch));
+            positions.push((i, ch));
         }
     }
 
-    var occupied = HashMap.new();
     for p_length in 1..N {
-        occupied.clear();
+        var occupied = Vec['?' as u8; p_length];
         var valid = true;
 
         for (pos, ch) in positions {
-            if *occupied.get_or_insert(pos % p_length, ch) != ch {
+            if occupied[pos % p_length] == '?' {
+                occupied[pos % p_length] = ch;
+            } else if occupied[pos % p_length] != ch {
                 valid = false;
                 break;
             }
         }
 
         if valid {
-            return p_length as i32;
+            return p_length;
         }
     }
 
-    return N as i32;
+    return N;
 }
 
-fn solve(input: str) (i32, i32) {
-    return (
-        input.lines().map(fn(line) instructions(line)).sum(),
-        instructions(input.lines().join("")),
-    );
+fn solve(input: str) (usize, usize) {
+    return (input.lines().map(instructions).sum(), instructions(input.lines().join("")));
 }
 
 pub fn run() String {
