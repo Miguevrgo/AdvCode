@@ -1,0 +1,100 @@
+import std.fs;
+
+fn replace_digit(val: i64, a: i64, b: i64) i64 {
+    if val == 0 {
+        return if a == 0 { b } else { 0 };
+    }
+    var x = val;
+    var out: i64 = 0;
+    var mul: i64 = 1;
+    while x > 0 {
+        const d = x % 10;
+        out += (if d == a { b } else { d }) * mul;
+        mul *= 10;
+        x /= 10;
+    }
+    return out;
+}
+
+fn octal(val: i64) i64 {
+    var x = val;
+    var out: i64 = 0;
+    var mul: i64 = 1;
+    while x > 0 {
+        out += (x % 8) * mul;
+        x /= 8;
+        mul *= 10;
+    }
+    return out;
+}
+
+fn press(btn: (u8, i64, i64), n: i64) i64 {
+    return match btn.0 {
+        'a' => n * btn.1 + btn.2,
+        '*' => n * btn.1,
+        '/' => n / btn.1,
+        '>' => replace_digit(n, btn.1, btn.2),
+        'o' => octal(n),
+        default => n / 10,
+    };
+}
+
+fn parse(input: str) Vec<(u8, i64, i64)> {
+    var btns: Vec<(u8, i64, i64)> = Vec.new();
+    for tok in input.split() {
+        const s = tok[1..tok.len() - 1];
+        if s == "oct" || s == "bksp" {
+            btns.push((s[0], 0, 0));
+        } else if s[0] == '*' || s[0] == '/' {
+            btns.push((s[0], s[1..].parse().unwrap(), 0));
+        } else if s.contains("->") {
+            btns.push(('>', (s[0] - '0') as i64, (s[3] - '0') as i64));
+        } else {
+            const v: i64 = s.parse().unwrap();
+            var p: i64 = 10;
+            while p <= v {
+                p *= 10;
+            }
+            btns.push(('a', p, v));
+        }
+    }
+    return btns;
+}
+
+fn solve(input: str) (i64, i64) {
+    const btns = parse(input);
+    var seen = [false; 10_000];
+    seen[0] = true;
+    var queue: Vec<i64> = Vec[0];
+    var head: usize = 0;
+    var part1: i64 = 0;
+    var sum: i64 = 0;
+
+    for round in 0..10_000 {
+        const end = queue.len();
+        if head == end {
+            break;
+        }
+        while head < end {
+            const x = queue[head];
+            head += 1;
+            for btn in &btns {
+                const y = press(btn, x);
+                if y < 10_000 && !seen[y as usize] {
+                    seen[y as usize] = true;
+                    sum += y;
+                    queue.push(y);
+                }
+            }
+        }
+        if round < 3 {
+            part1 = sum;
+        }
+    }
+    return (part1, sum);
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day05.txt").trim();
+    return format("{}", solve(INPUT));
+}
