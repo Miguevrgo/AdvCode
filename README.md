@@ -31,6 +31,7 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | [Source](2026/src/day03.zr) | 290 |
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | [Source](2026/src/day04.zr) | 900 |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | [Source](2026/src/day05.zr) | 144 |
+| 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | [Source](2026/src/day06.zr) | 243 |
 
 ## 2025
 

@@ -1,0 +1,124 @@
+import std.fs;
+import std.collections.hashmap::{HashMap};
+
+fn parse(input: str) (HashMap<i32, Vec<i32>>, Vec<i32>) {
+    var graph: HashMap<i32, Vec<i32>> = HashMap.new();
+    for line in input.lines() {
+        const parts = line.split("-");
+        const node = parts[0].parse().unwrap();
+        for neighbor in parts[1].split(",").map(fn(s) s.parse().unwrap()) {
+            graph.get_or_insert(node, Vec.new()).push(neighbor);
+            graph.get_or_insert(neighbor, Vec.new()).push(node);
+        }
+    }
+
+    var corners: Vec<i32> = Vec.with_capacity(4);
+    for (node, neighbors) in graph {
+        if neighbors.len() == 2 {
+            corners.push(node);
+        }
+    }
+
+    return (graph, corners);
+}
+
+fn bfs(graph: &HashMap<i32, Vec<i32>>, starts: &[i32]) HashMap<i32, i32> {
+    var dist: HashMap<i32, i32> = HashMap.new();
+    var queue: Vec<i32> = Vec.new();
+    for start in starts {
+        dist.insert(start, 0);
+        queue.push(start);
+    }
+
+    var head: usize = 0;
+    while head < queue.len() {
+        const node = queue[head];
+        head += 1;
+        const steps = *dist.get(&node).unwrap();
+        for next in graph.get(&node).unwrap() {
+            if !dist.contains(&next) {
+                dist.insert(next, steps + 1);
+                queue.push(next);
+            }
+        }
+    }
+
+    return dist;
+}
+
+fn grid_pos(
+    from_origin: &HashMap<i32, i32>,
+    from_adj: &HashMap<i32, i32>,
+    side: i32,
+    id: i32,
+) (i32, i32) {
+    const d1 = *from_origin.get(&id).unwrap();
+    const d2 = *from_adj.get(&id).unwrap();
+    return ((d1 + d2 - side) / 2, (d1 - d2 + side) / 2);
+}
+
+fn rotate(pos: (i32, i32), mode: i32) (i32, i32) {
+    var x = if (mode & 4) != 0 { pos.1 } else { pos.0 };
+    var y = if (mode & 4) != 0 { pos.0 } else { pos.1 };
+    if (mode & 1) != 0 { x = -x; }
+    if (mode & 2) != 0 { y = -y; }
+    return (x, y);
+}
+
+fn part1(graph: &HashMap<i32, Vec<i32>>, corners: &[i32]) i32 {
+    const dist = bfs(graph, corners);
+    var center = 0;
+    var max_dist = -1;
+    for (node, d) in dist {
+        if d > max_dist {
+            max_dist = d;
+            center = node;
+        }
+    }
+    return center;
+}
+
+fn part2(graph: &HashMap<i32, Vec<i32>>, corners: &[i32]) (i32, i32) {
+    const from_origin = bfs(graph, corners[..1]);
+    var adjacent = corners[1];
+    var side = *from_origin.get(&adjacent).unwrap();
+    for corner in corners[2..] {
+        const d = *from_origin.get(&corner).unwrap();
+        if d < side {
+            side = d;
+            adjacent = corner;
+        }
+    }
+    const from_adj = bfs(graph, &Vec[adjacent]);
+
+    const p1 = grid_pos(&from_origin, &from_adj, side, 1);
+    const p2 = grid_pos(&from_origin, &from_adj, side, 2);
+    const p3 = grid_pos(&from_origin, &from_adj, side, 3);
+    const target = grid_pos(&from_origin, &from_adj, side, 2026);
+
+    for mode in 0..8 {
+        const a1 = rotate(p1, mode);
+        const shift_x = 47 - a1.0;
+        const shift_y = 30 - a1.1;
+        const a2 = rotate(p2, mode);
+        const a3 = rotate(p3, mode);
+        if a2.0 + shift_x == 29 && a2.1 + shift_y == 59
+            && a3.0 + shift_x == 56 && a3.1 + shift_y == 35
+        {
+            const out = rotate(target, mode);
+            return (out.0 + shift_x, out.1 + shift_y);
+        }
+    }
+
+    return (0, 0);
+}
+
+fn solve(input: str) (i32, (i32, i32)) {
+    const parsed = parse(input);
+    return (part1(&parsed.0, &parsed.1), part2(&parsed.0, &parsed.1));
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day06.txt");
+    return format("{}", solve(INPUT));
+}
