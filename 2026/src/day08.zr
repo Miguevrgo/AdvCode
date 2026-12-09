@@ -1,22 +1,45 @@
 import std.fs;
+import std.math::{sqrt};
 
-fn solve(input: &Vec<str>) (String, i32) {
+// Each step of N, we have N more elements, which means 1+2+3+...N, so N(N+1)/2,
+// solving the second degree polynomial we get the equation for the N in which
+// we already have solution
+fn solve(input: &Vec<str>) (String, String) {
     const SEED = input[0][6..];
-    const START = input[1][16..].parse().unwrap() as usize - 1;
+    const START_P1 = input[1][16..].parse().unwrap() as usize - 1;
+    const START_P2 = input[1][16..].parse().unwrap() as usize - 1 + 100000000000000;
     const LENGTH = input[2][17..].parse().unwrap() as usize;
 
-    var string = String.from(SEED);
-    var i: usize = 0;
+    var part1 = String.new();
+    var part2 = String.new();
 
-    while string.len() < START + LENGTH {
-        println("{}", string.len() - 8);
-        var substr = String.from(string[i..(2 * i + 1)]);
-        substr.reverse();
-        string.extend(&substr);
-        i += 1;
+    for ch in START_P1..START_P1 + LENGTH {
+        part1.push(char_at(SEED, ch));
     }
 
-    return (String.from(string[START..START + LENGTH]), 0);
+    for ch in START_P2..START_P2 + LENGTH {
+        part2.push(char_at(SEED, ch));
+    }
+
+    return (part1, part2);
+}
+
+fn char_at(seed: str, target: usize) u8 {
+    var pos = target;
+    while pos >= seed.len() {
+        const missing = pos + 1 - seed.len();
+        var k = ((sqrt((1 + 8 * missing) as f64) - 1.0) / 2.0) as usize;
+
+        if k * (k + 1) / 2 < missing {
+            k += 1;
+        }
+
+        const prev_len = seed.len() + (k - 1) * k / 2;
+        const offset = pos - prev_len;
+        pos = (2 * k - 2) - offset;
+    }
+
+    return seed[pos];
 }
 
 pub fn run() String {
