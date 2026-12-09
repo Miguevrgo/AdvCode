@@ -34,6 +34,7 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | [Source](2026/src/day06.zr) | 243 |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | [Source](2026/src/day07.zr) | ONLY PART 1 SOLVED |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | [Source](2026/src/day08.zr) | 1 |
+| 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Source](2026/src/day09.zr) | 371 |
 
 ## 2025
 

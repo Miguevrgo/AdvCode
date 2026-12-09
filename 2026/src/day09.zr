@@ -1,0 +1,160 @@
+import std.fs;
+
+const UP: u8 = 1;
+const DOWN: u8 = 2;
+const LEFT: u8 = 4;
+const RIGHT: u8 = 8;
+
+fn make_tables() (Array<u8, 128>, Array<u8, 128>, Array<u8, 16>) {
+    var cost: Array<u8, 128> = [0; 128];
+    var ports: Array<u8, 128> = [0; 128];
+    var piece: Array<u8, 16> = ['.'; 16];
+    const specs: Array<(u8, u8, u8), 6> = [
+        ('|', 2, UP | DOWN),
+        ('-', 3, LEFT | RIGHT),
+        ('F', 5, DOWN | RIGHT),
+        ('7', 7, DOWN | LEFT),
+        ('L', 11, UP | RIGHT),
+        ('J', 13, UP | LEFT),
+    ];
+    for (ch, c, mask) in specs {
+        cost[ch] = c;
+        ports[ch] = mask;
+        piece[mask] = ch;
+    }
+    return (cost, ports, piece);
+}
+
+const TABLES: (Array<u8, 128>, Array<u8, 128>, Array<u8, 16>) = make_tables();
+const COST: Array<u8, 128> = TABLES.0;
+const PORTS: Array<u8, 128> = TABLES.1;
+const PIECE: Array<u8, 16> = TABLES.2;
+
+struct End {
+    peer: u32,
+    len: u32,
+}
+
+fn join(ends: &var Vec<End>, a: usize, b: usize) {
+    const end_a = ends[a].peer as usize;
+    const end_b = ends[b].peer as usize;
+    if end_a == b { return; }
+    const total = ends[a].len + ends[b].len;
+    ends[end_a] = End { peer: end_b as u32, len: total };
+    ends[end_b] = End { peer: end_a as u32, len: total };
+}
+
+fn repair(
+    grid: &var Vec<u8>,
+    todo: &var Vec<u32>,
+    remaining: usize,
+    w: usize,
+    ends: &var Vec<End>,
+    traces: u32,
+) usize {
+    var rem = remaining;
+    while true {
+        var keep: usize = 0;
+        for idx in 0..rem {
+            const pos = todo[idx] as usize;
+            const u = grid[pos - w];
+            const d = grid[pos + w];
+            const l = grid[pos - 1];
+            const r = grid[pos + 1];
+
+            const must = ((PORTS[u] & DOWN) >> 1)
+                | ((PORTS[d] & UP) << 1)
+                | ((PORTS[l] & RIGHT) >> 1)
+                | ((PORTS[r] & LEFT) << 1);
+            var ch = PIECE[must];
+            if ch == '.' {
+                const bad = if traces != 0 && ends[pos].len < traces {
+                    ends[pos].peer as usize
+                } else {
+                    0
+                };
+                const open = must
+                    | ((u == '.' && pos - w != bad) as u8)
+                    | (((d == '.' && pos + w != bad) as u8) << 1)
+                    | (((l == '.' && pos - 1 != bad) as u8) << 2)
+                    | (((r == '.' && pos + 1 != bad) as u8) << 3);
+                ch = PIECE[open];
+            }
+
+            if ch != '.' {
+                grid[pos] = ch;
+                if traces != 0 {
+                    const mask = PORTS[ch];
+                    if (mask & UP) != 0 && u == '.' { join(ends, pos, pos - w); }
+                    if (mask & DOWN) != 0 && d == '.' { join(ends, pos, pos + w); }
+                    if (mask & LEFT) != 0 && l == '.' { join(ends, pos, pos - 1); }
+                    if (mask & RIGHT) != 0 && r == '.' { join(ends, pos, pos + 1); }
+                }
+            } else {
+                todo[keep] = pos as u32;
+                keep += 1;
+            }
+        }
+        if keep == rem { return rem; }
+        rem = keep;
+        (&var todo[..rem]).reverse();
+    }
+}
+
+fn score(grid: &Vec<u8>, h: usize, w: usize) u64 {
+    var total: u64 = 0;
+    for i in 1..(h - 1) {
+        const row = i * w;
+        for j in 1..(w - 1) {
+            total += (COST[grid[row + j]] as u64) * (i + 1000 * (j - 1)) as u64;
+        }
+    }
+    return total;
+}
+
+fn solve(input: &Vec<str>) (u64, u64) {
+    const h = input.len() + 2;
+    const w = input[0].len() + 2;
+    var grid: Vec<u8> = Vec.with_capacity(h * w);
+    var todo: Vec<u32> = Vec.with_capacity(h * w);
+    var traces: u32 = 0;
+
+    for _ in 0..w { grid.push('#'); }
+    for line in input {
+        grid.push('#');
+        grid.extend(line);
+        grid.push('#');
+    }
+    for _ in 0..w { grid.push('#'); }
+
+    for pos in w..((h - 1) * w) {
+        const ch = grid[pos];
+        if ch == '.' { todo.push(pos as u32); }
+        if ch != '#' { traces += 1; }
+    }
+
+    var ends: Vec<End> = Vec.new();
+    const rem = repair(&var grid, &var todo, todo.len(), w, &var ends, 0);
+    const part1 = score(&grid, h, w);
+
+    ends = Vec.with_capacity(h * w);
+    for i in 0..(h * w) {
+        ends.push(End { peer: i as u32, len: 1 });
+    }
+    for pos in w..((h - 1) * w) {
+        const mask = PORTS[grid[pos]];
+        if mask == 0 { continue; }
+        if (mask & DOWN) != 0 { join(&var ends, pos, pos + w); }
+        if (mask & RIGHT) != 0 { join(&var ends, pos, pos + 1); }
+        if (mask & UP) != 0 && grid[pos - w] == '.' { join(&var ends, pos, pos - w); }
+        if (mask & LEFT) != 0 && grid[pos - 1] == '.' { join(&var ends, pos, pos - 1); }
+    }
+    const _ = repair(&var grid, &var todo, rem, w, &var ends, traces);
+
+    return (part1, score(&grid, h, w));
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day09.txt");
+    return format("{}", solve(&INPUT.lines()));
+}
