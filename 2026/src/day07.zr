@@ -61,7 +61,7 @@ fn solve(input: str) ((i32, i32), (i32, i32)) {
         }
     }
 
-    var part2 = (0, 0);
+    const part2 = (0, 0);
 
     return (reverse_path("SHOVEL", &map, &var known), part2);
 }
