@@ -1,0 +1,72 @@
+import std.fs;
+import std.collections.hashmap::{HashMap};
+
+enum Type {
+    At(i32, i32),
+    From(i32, i32, str),
+    Between(str, str),
+}
+
+fn reverse_path(
+    point: str,
+    map: &HashMap<str, Type>,
+    known: &var HashMap<str, (i32, i32)>,
+) (i32, i32) {
+    if known.contains(&point) {
+        return *known.get(&point).unwrap();
+    }
+
+    var res = (0, 0);
+    match map.get(&point).unwrap() {
+        Type::From(diff_x, diff_y, n_point) => {
+            const (curr_x, curr_y) = reverse_path(n_point, map, known);
+            res = (curr_x + diff_x, curr_y + diff_y);
+        }
+        Type::Between(f_point, s_point) => {
+            const (f_x, f_y) = reverse_path(f_point, map, known);
+            const (s_x, s_y) = reverse_path(s_point, map, known);
+            res = ((f_x + s_x) / 2, (f_y + s_y) / 2);
+        }
+        default => {}
+    }
+
+    known.insert(point, res);
+    return res;
+}
+
+fn solve(input: str) ((i32, i32), (i32, i32)) {
+    var map = HashMap.new();
+    var known = HashMap.new();
+
+    for line in input.lines() {
+        const content = line.split();
+
+        match content[2] {
+            "at" => {
+                const coords = content[3].split(",");
+                map.insert(
+                    content[0],
+                    Type::At(coords[0].parse().unwrap(), coords[1].parse().unwrap()),
+                );
+                known.insert(content[0], (coords[0].parse().unwrap(), coords[1].parse().unwrap()));
+            }
+            "between" => map.insert(content[0], Type::Between(content[3], content[5])),
+            default => {
+                const coords = content[2].split(",");
+                map.insert(
+                    content[0],
+                    Type::From(coords[0].parse().unwrap(), coords[1].parse().unwrap(), content[4]),
+                );
+            }
+        }
+    }
+
+    var part2 = (0, 0);
+
+    return (reverse_path("SHOVEL", &map, &var known), part2);
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day07.txt");
+    return format("{}", solve(INPUT));
+}
