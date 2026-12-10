@@ -1,45 +1,116 @@
 import std.fs;
 import std.collections.vecdeque::{VecDeque};
-import std.collections.hashset::{HashSet};
+import std.collections.hashmap::{HashMap};
 
-fn path_cost(pos: (usize, usize), map: &Vec<str>) u64 {
+fn distances(map: &Vec<str>) Vec<u16> {
+    const w = map[0].len();
+    var dist: Vec<u16> = Vec.with_capacity(map.len() * w);
     var queue = VecDeque.new();
-    var visited = HashSet.new();
-    queue.push_back((pos, 0));
 
-    while !queue.is_empty() {
-        const ((curr_r, curr_c), cost) = queue.pop_front().unwrap();
-        if map[curr_r][curr_c] == 'S' {
-            return cost as u64;
-        }
-
-        for (dr, dc) in Vec[(-1, 0), (0, 1), (1, 0), (0, -1)] {
-            const next = ((curr_r as i32 + dr) as usize, (curr_c as i32 + dc) as usize);
-            if map[next.0][next.1] != '#' && visited.insert(next) {
-                queue.push_back((next, cost + 1));
+    for r, row in map {
+        for c, ch in row {
+            if ch == 'S' {
+                dist.push(0);
+                queue.push_back((r, c));
+            } else {
+                dist.push(65535);
             }
         }
     }
 
-    return 1;
+    while !queue.is_empty() {
+        const (r, c) = queue.pop_front().unwrap();
+        const next_d = dist[r * w + c] + 1;
+        for (dr, dc) in [(-1, 0), (0, 1), (1, 0), (0, -1)] {
+            const nr = (r as i32 + dr) as usize;
+            const nc = (c as i32 + dc) as usize;
+            if map[nr][nc] != '#' && dist[nr * w + nc] == 65535 {
+                dist[nr * w + nc] = next_d;
+                queue.push_back((nr, nc));
+            }
+        }
+    }
+
+    return dist;
+}
+
+fn a_star(robots: &Vec<(usize, usize)>, dist: &Vec<u16>, w: usize) u64 {
+    var start: Array<u16, 12> = [0; 12];
+    var h0: u16 = 0;
+    for i, robot in robots {
+        const pos = robot.0 * w + robot.1;
+        start[i] = pos as u16;
+        if dist[pos] > h0 {
+            h0 = dist[pos];
+        }
+    }
+
+    var buckets: Array<Vec<(u16, Array<u16, 12>)>, 3> = [Vec.new(), Vec.new(), Vec.new()];
+    var best: HashMap<Array<u16, 12>, u16> = HashMap.with_capacity(131072);
+    var f = h0 as usize;
+    buckets[f % 3].push((0, start));
+    best.insert(start, 0);
+
+    const deltas: Array<i32, 4> = [-(w as i32), 1, w as i32, -1];
+    while true {
+        while buckets[f % 3].is_empty() {
+            f += 1;
+        }
+        const (cost, state) = buckets[f % 3].pop().unwrap();
+        if cost as usize == f {
+            return cost as u64;
+        }
+        if cost > *best.get(&state).unwrap() {
+            continue;
+        }
+
+        for delta in deltas {
+            var next = state;
+            var next_h: u16 = 0;
+            for i in 0..robots.len() {
+                const np = (state[i] as i32 + delta) as usize;
+                if dist[np] != 65535 {
+                    next[i] = np as u16;
+                }
+                const d = dist[next[i] as usize];
+                if d > next_h {
+                    next_h = d;
+                }
+            }
+
+            const next_cost = cost + 1;
+            const slot = best.get_or_insert(next, 65535);
+            if next_cost < *slot {
+                *slot = next_cost;
+                buckets[(next_cost + next_h) as usize % 3].push((next_cost, next));
+            }
+        }
+    }
 }
 
 fn solve(maps: &Vec<Vec<str>>) (u64, u64) {
     var cost: u64 = 1;
+    var part2: u64 = 1;
 
     for map in maps {
+        const w = map[0].len();
+        const dist = distances(&map);
         var map_cost: u64 = 0;
+        var robots = Vec.new();
+
         for i, row in map {
             for j, ch in row {
                 if ch == '@' {
-                    map_cost += path_cost((i, j), &map);
+                    map_cost += dist[i * w + j] as u64;
+                    robots.push((i, j));
                 }
             }
         }
         cost *= map_cost;
+        part2 *= a_star(&robots, &dist, w);
     }
 
-    return (cost, 0);
+    return (cost, part2);
 }
 
 pub fn run() String {
