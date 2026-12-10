@@ -8,6 +8,7 @@ import day06;
 import day07;
 import day08;
 import day09;
+import day10;
 
 const RUNS: usize = 50;
 const BUDGET_NS: u64 = 1_000_000_000;
@@ -29,6 +30,7 @@ fn main() {
     measure(7, only, bench, day07::run);
     measure(8, only, bench, day08::run);
     measure(9, only, bench, day09::run);
+    measure(10, only, bench, day10::run);
 }
 
 fn measure(day: i32, only: i32, bench: bool, run: fn() String) {

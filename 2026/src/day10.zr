@@ -1,0 +1,48 @@
+import std.fs;
+import std.collections.vecdeque::{VecDeque};
+import std.collections.hashset::{HashSet};
+
+fn path_cost(pos: (usize, usize), map: &Vec<str>) u64 {
+    var queue = VecDeque.new();
+    var visited = HashSet.new();
+    queue.push_back((pos, 0));
+
+    while !queue.is_empty() {
+        const ((curr_r, curr_c), cost) = queue.pop_front().unwrap();
+        if map[curr_r][curr_c] == 'S' {
+            return cost as u64;
+        }
+
+        for (dr, dc) in Vec[(-1, 0), (0, 1), (1, 0), (0, -1)] {
+            const next = ((curr_r as i32 + dr) as usize, (curr_c as i32 + dc) as usize);
+            if map[next.0][next.1] != '#' && visited.insert(next) {
+                queue.push_back((next, cost + 1));
+            }
+        }
+    }
+
+    return 1;
+}
+
+fn solve(maps: &Vec<Vec<str>>) (u64, u64) {
+    var cost: u64 = 1;
+
+    for map in maps {
+        var map_cost: u64 = 0;
+        for i, row in map {
+            for j, ch in row {
+                if ch == '@' {
+                    map_cost += path_cost((i, j), &map);
+                }
+            }
+        }
+        cost *= map_cost;
+    }
+
+    return (cost, 0);
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day10.txt");
+    return format("{}", solve(&INPUT.split("\n\n").map(fn(map) map.lines())));
+}
