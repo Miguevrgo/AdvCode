@@ -1,0 +1,101 @@
+import std.fs;
+import std.math;
+
+struct Rule {
+    sign: i64,
+    offset: i64,
+    min: i64,
+    max: i64,
+}
+
+fn parse(input: str) Vec<Rule> {
+    var rules: Vec<Rule> = Vec.new();
+    for line in input.lines() {
+        const tokens = line.split();
+        const is_sub = tokens[3] == "-";
+        const sign: i64 = if is_sub { -1 } else { 1 };
+        const offset: i64 = (if is_sub { tokens[2] } else { tokens[4] }).parse().unwrap();
+        var min = i64.MIN;
+        var max = i64.MAX;
+        if tokens.len() > 5 {
+            const bound: i64 = tokens[8].parse().unwrap();
+            if tokens[7] == "<" { max = bound; } else { min = bound + 1; }
+        }
+        rules.push(Rule { sign: sign, offset: offset, min: min, max: max });
+    }
+    return rules;
+}
+
+fn append_merged(dest: &var Vec<(i64, i64)>, src: &Vec<(i64, i64)>) {
+    for (start, end) in src {
+        const count = dest.len();
+        if count > 0 && start == dest[count - 1].1 {
+            dest[count - 1].1 = end;
+        } else {
+            dest.push((start, end));
+        }
+    }
+}
+
+fn part1(rules: &Vec<Rule>) i64 {
+    var acc: i64 = 2026;
+    for rule in rules {
+        if acc >= rule.min && acc < rule.max {
+            acc = rule.sign * acc + rule.offset;
+        }
+    }
+    return acc;
+}
+
+fn part2(rules: &Vec<Rule>) i64 {
+    var ranges: Vec<(i64, i64)> = Vec[(2026, 2027)];
+    var outside: Vec<(i64, i64)> = Vec.new();
+    var inside: Vec<(i64, i64)> = Vec.new();
+
+    var step = rules.len();
+    while step > 0 {
+        step -= 1;
+        const rule = rules[step];
+        outside.clear();
+        inside.clear();
+
+        for (start, end) in ranges {
+            const left_end = math::min(end, rule.min);
+            if start < left_end { outside.push((start, left_end)); }
+
+            const right_start = math::max(start, rule.max);
+            if right_start < end { outside.push((right_start, end)); }
+
+            const inv_first = rule.sign * (start - rule.offset);
+            const inv_last = rule.sign * (end - 1 - rule.offset);
+            const inv_start = math::max(math::min(inv_first, inv_last), rule.min);
+            const inv_end = math::min(math::max(inv_first, inv_last) + 1, rule.max);
+            if inv_start < inv_end { inside.push((inv_start, inv_end)); }
+        }
+
+        if rule.sign == -1 {
+            inside.reverse();
+        }
+
+        ranges.clear();
+        if rule.min == i64.MIN {
+            append_merged(&var ranges, &inside);
+            append_merged(&var ranges, &outside);
+        } else {
+            append_merged(&var ranges, &outside);
+            append_merged(&var ranges, &inside);
+        }
+    }
+
+    var total: i64 = 0;
+    for (start, end) in ranges {
+        total += end - start;
+    }
+    return total;
+}
+
+pub fn run() String {
+    const INPUT: str = fs::embed_file("../input/day11.txt");
+    const rules = parse(INPUT);
+    return format("{}", (part1(&rules), part2(&rules)));
+}

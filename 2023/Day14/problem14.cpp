@@ -59,4 +59,5 @@ int main() {
         }
     }
     std::println("{}", totalLoad(grid));
+    return 0;
 }

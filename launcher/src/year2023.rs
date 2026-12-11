@@ -30,7 +30,7 @@ pub fn run(only: Option<u32>) -> Result<(), Box<dyn Error>> {
         for (index, variant) in variants.iter().enumerate() {
             let binary = build_dir.join(format!("day{day:02}_{index}"));
             let child = Command::new(&compiler)
-                .args(["-std=c++23", "-O3", "-march=native", "-flto"])
+                .args(["-std=c++23", "-O3", "-march=native", "-flto=auto"])
                 .arg(format!("-DAOC_SOURCE=\"problem{day}.cpp\""))
                 .args(*variant)
                 .arg("-I")

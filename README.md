@@ -35,7 +35,8 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | [Source](2026/src/day07.zr) | ONLY PART 1 SOLVED |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | [Source](2026/src/day08.zr) | 1 |
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Source](2026/src/day09.zr) | 371 |
-| 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | [Source](2026/src/day10.zr) | 31200 |
+| 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | [Source](2026/src/day10.zr) | 26680 |
+| 11 | [Sprawling Warehouse](https://adventofcode.com/2026/day/11) | [Source](2026/src/day11.zr) | 1180 |
 
 ## 2025
 
@@ -94,7 +95,7 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 | 11 | [Cosmic Expansion](https://adventofcode.com/2023/day/11) | [Source](2023/Day11/problem11.cpp) | 771 |
 | 12 | [Hot Springs](https://adventofcode.com/2023/day/12) | [Source](2023/Day12/problem12.cpp) | 340370 |
 | 13 | [Point of Incidence](https://adventofcode.com/2023/day/13) | [Source](2023/Day13/problem13.cpp) | 390 |
-| 14 | [Parabolic Reflector Dish](https://adventofcode.com/2023/day/14) | [Source](2023/Day14/problem14.cpp) | 27 |
+| 14 | [Parabolic Reflector Dish](https://adventofcode.com/2023/day/14) | [Source](2023/Day14/problem14.cpp) | 16390 |
 
 ## 2022
 
