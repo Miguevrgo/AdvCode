@@ -40,7 +40,6 @@ fn solve(input: str) ((i32, i32), (i32, i32)) {
 
     // Part2: First we assing a number to each variable
     // this is unefficient but who cares, nobody is reading this shit
-    const part2 = (0, 0);
     var assignment = HashMap.new();
     var curr = 0;
 
@@ -85,30 +84,58 @@ fn solve(input: str) ((i32, i32), (i32, i32)) {
     var matrix = Vec.new();
     for line in input.lines() {
         const content = line.split();
-        var vec = Vec[0 as f64; assignment.len() + 2];
+        var vec = Vec[0.0; assignment.len() + 2];
         match content[2] {
             "at" => {
                 const coords = content[3].split(",");
-                vec[*assignment.get(&content[0]).unwrap()] = 1;
+                vec[*assignment.get(&content[0]).unwrap()] = 1.0;
                 vec[assignment.len()] = coords[0].parse().unwrap();
                 vec[assignment.len() + 1] = coords[1].parse().unwrap();
             }
             "between" => {
-                vec[*assignment.get(&content[0]).unwrap()] = -2;
-                vec[*assignment.get(&content[3]).unwrap()] = 1;
-                vec[*assignment.get(&content[5]).unwrap()] = 1;
+                vec[*assignment.get(&content[0]).unwrap()] = -2.0;
+                vec[*assignment.get(&content[3]).unwrap()] = 1.0;
+                vec[*assignment.get(&content[5]).unwrap()] = 1.0;
             }
             default => {
                 const coords = content[2].split(",");
-                vec[*assignment.get(&content[0]).unwrap()] = 1;
+                vec[*assignment.get(&content[0]).unwrap()] = 1.0;
                 vec[assignment.len()] = coords[0].parse().unwrap();
                 vec[assignment.len() + 1] = coords[1].parse().unwrap();
-                vec[*assignment.get(&content[4]).unwrap()] = -1;
+                vec[*assignment.get(&content[4]).unwrap()] = -1.0;
             }
         }
         matrix.push(vec);
     }
-    //TODO: Solve this system
+
+    // Simple gauss jordan
+    const rows = matrix.len();
+    const vars = assignment.len();
+    const eps = 0.000000001;
+    var used = Vec[false; rows];
+    const x_col = *assignment.get(&"X").unwrap();
+    var x_row: usize = 0;
+
+    for col in 0..vars {
+        var p: usize = 0;
+        while p < rows && (used[p] || (matrix[p][col] < eps && matrix[p][col] > -eps)) {
+            p += 1;
+        }
+        if p == rows { continue; }
+        used[p] = true;
+        if col == x_col { x_row = p; }
+
+        const mjj = matrix[p][col];
+        for j in 0..vars + 2 { matrix[p][j] /= mjj; }
+        for r in 0..rows {
+            const mij = matrix[r][col];
+            if r != p && (mij > eps || mij < -eps) {
+                for j in 0..vars + 2 { matrix[r][j] -= matrix[p][j] * mij; }
+            }
+        }
+    }
+
+    const part2 = ((matrix[x_row][vars] + 0.5) as i32, (matrix[x_row][vars + 1] + 0.5) as i32);
 
     return (reverse_path("SHOVEL", &map, &var known), part2);
 }
