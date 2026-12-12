@@ -1,125 +1,78 @@
 import std.fs;
 import std.collections.vecdeque::{VecDeque};
 
-const INF: u64 = 1_000_000_000_000_000_000;
-const FOUR: usize = 4;
+const EXPANSIONS = 8;
+const EAST: usize = 1;
+const WEST: usize = 3;
 
-fn solve(input: str) (u64, u64) {
-    var lines: Vec<str> = Vec.new();
-    for line in input.lines() {
-        if !line.is_empty() {
-            lines.push(line);
-        }
-    }
+struct Room {
+    cost: Array<Array<u64, 4>, 4>,
+}
 
-    const n = lines[1].len();
-    const m = n / 2;
-    const stride = 1 + 2 * n;
-    const num_rooms = lines.len() / stride;
+const WALL = Room { cost: [[u64.MAX; 4]; 4] };
+const FLOOR = Room { cost: [[0; 4]; 4] };
 
-    var room_id: Array<usize, 128> = [0; 128];
-    var rec: Vec<Vec<str>> = Vec.new();
-    var mun: Vec<Vec<str>> = Vec.new();
-    for rm in 0..num_rooms {
-        const base = rm * stride;
-        room_id[lines[base][6] as usize] = rm;
-        var rg: Vec<str> = Vec.new();
-        var mg: Vec<str> = Vec.new();
-        for i in 0..n {
-            rg.push(lines[base + 1 + i]);
-            mg.push(lines[base + 1 + n + i]);
-        }
-        rec.push(rg);
-        mun.push(mg);
-    }
+fn distances(grid: &[str], rooms: &[Room]) Room {
+    const n = grid.len();
+    const mid = n / 2;
+    const doors: Array<(usize, usize), 4> = [(0, mid), (mid, n - 1), (n - 1, mid), (mid, 0)];
+    var result = WALL;
 
-    const doors_r: Array<usize, 4> = [0, m, n - 1, m];
-    const doors_c: Array<usize, 4> = [m, n - 1, m, 0];
-    const dr: Array<i32, 4> = [-1, 0, 1, 0];
-    const dc: Array<i32, 4> = [0, 1, 0, -1];
-    const opp: Array<usize, 4> = [2, 3, 0, 1];
+    for start, (row, col) in doors {
+        var dist = Vec[[u64.MAX; 4]; n * n];
+        var queue = VecDeque.new();
+        queue.push_back((row, col, start, 0 as u64));
 
-    // Level 0: BFS on each mundane room
-    var curr: Vec<u64> = Vec[INF; num_rooms * 16];
-    for rm in 0..num_rooms {
-        for s in 0..FOUR {
-            var dist: Vec<u64> = Vec[INF; n * n];
-            var q: VecDeque<(usize, usize)> = VecDeque.new();
-            dist[doors_r[s] * n + doors_c[s]] = 0;
-            q.push_back((doors_r[s], doors_c[s]));
+        while !queue.is_empty() {
+            const (r, c, entry, cost) = queue.pop_front().unwrap();
+            const best = &var dist[r * n + c];
+            const neighbors = [(r -% 1, c), (r, c + 1), (r + 1, c), (r, c -% 1)];
 
-            while !q.is_empty() {
-                const (r, c) = q.pop_front().unwrap();
-                const next_d = dist[r * n + c] + 1;
-                for d in 0..FOUR {
-                    const nr = r as i32 + dr[d];
-                    const nc = c as i32 + dc[d];
-                    if nr >= 0 && nr < n as i32 && nc >= 0 && nc < n as i32 {
-                        const ur = nr as usize;
-                        const uc = nc as usize;
-                        if mun[rm][ur][uc] == '.' && next_d < dist[ur * n + uc] {
-                            dist[ur * n + uc] = next_d;
-                            q.push_back((ur, uc));
-                        }
-                    }
-                }
-            }
-
-            for t in 0..FOUR {
-                curr[rm * 16 + s * 4 + t] = dist[doors_r[t] * n + doors_c[t]];
-            }
-        }
-    }
-
-    // Levels 1..9: same VecDeque (SPFA) on each recursive room
-    const t_id = room_id['T' as usize];
-    for step in 0..9 {
-        var nxt: Vec<u64> = Vec[INF; num_rooms * 16];
-        for rm in 0..num_rooms {
-            if step == 8 && rm != t_id {
-                continue;
-            }
-            for s in 0..FOUR {
-                if step == 8 && s != 3 {
+            for side, steps in rooms[grid[r][c]].cost[entry] {
+                if steps == u64.MAX || cost + steps >= best[side] {
                     continue;
                 }
-                var dist: Vec<u64> = Vec[INF; n * n * 4];
-                var q: VecDeque<(usize, usize, usize)> = VecDeque.new();
-                dist[(doors_r[s] * n + doors_c[s]) * 4 + s] = 0;
-                q.push_back((doors_r[s], doors_c[s], s));
+                best[side] = cost + steps;
 
-                while !q.is_empty() {
-                    const (r, c, d) = q.pop_front().unwrap();
-                    const cost = dist[(r * n + c) * 4 + d];
-                    const sub = room_id[rec[rm][r][c] as usize];
-                    for d2 in 0..FOUR {
-                        const w = curr[sub * 16 + d * 4 + d2];
-                        if w == INF {
-                            continue;
-                        }
-                        const ncost = cost + w;
-                        if r == doors_r[d2] && c == doors_c[d2] && ncost < nxt[rm * 16 + s * 4 + d2] {
-                            nxt[rm * 16 + s * 4 + d2] = ncost;
-                        }
-                        const nr = r as i32 + dr[d2];
-                        const nc = c as i32 + dc[d2];
-                        if nr >= 0 && nr < n as i32 && nc >= 0 && nc < n as i32 {
-                            const ur = nr as usize;
-                            const uc = nc as usize;
-                            const idx = (ur * n + uc) * 4 + opp[d2];
-                            if ncost + 1 < dist[idx] {
-                                dist[idx] = ncost + 1;
-                                q.push_back((ur, uc, opp[d2]));
-                            }
-                        }
-                    }
+                const (nr, nc) = neighbors[side];
+                if side != entry && nr < n && nc < n {
+                    const opposite = (side + 2) % 4;
+                    queue.push_back((nr, nc, opposite, best[side] + 1));
                 }
             }
         }
-        curr = nxt;
+
+        for end, (r, c) in doors {
+            result.cost[start][end] = dist[r * n + c][end];
+        }
+    }
+    return result;
+}
+
+fn solve(input: str) u64 {
+    const lines = input.lines().filter(fn(line) !line.is_empty());
+    const n = lines[1].len();
+    var tiles = Vec[WALL; 128];
+    tiles['.'] = FLOOR;
+
+    var plans = Vec.new();
+    var rooms = Vec[WALL; 128];
+    for block in lines.chunks(1 + 2 * n) {
+        const name = block[0][6];
+        plans.push((name, block[1..=n]));
+        rooms[name] = distances(block[n + 1..], &tiles);
     }
 
-    return (curr[t_id * 16 + 3 * 4 + 1], 0);
+    for level in 0..=EXPANSIONS {
+        var next = Vec[WALL; 128];
+        for (name, grid) in plans {
+            if level < EXPANSIONS || name == 'T' {
+                next[name] = distances(grid, &rooms);
+            }
+        }
+        rooms = next;
+    }
+    return rooms['T'].cost[WEST][EAST];
 }
 
 pub fn run() String {

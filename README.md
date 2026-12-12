@@ -1,26 +1,18 @@
 # Advent of Code
 
 Personal solutions to the yearly [Advent of Code](https://adventofcode.com/). A challenge I started doing in 2023. I´ve
-ended up loving the challenges and the learning it provides, encouraging me to complete it every year trying to improve
-my skills in the journey.
+ended up loving the challenges and the learning it provides, encouraging me to complete it every year trying to improve my skills in the journey.
 
-- In 2023 I tried to make it in Modern C++
+- In 2023 I tried to make it in C++
 - In 2024 I tried to make it in Rust
 - In 2025 I tried to make it in Rust
-- In 2026 I tried in my Language Zeru.
-- I have also tried some other past years, mostly in Rust or Zeru.
-
-I hope it results useful to anyone wanting to compare solutions and learn new ways of approaching the same problem.
+- In 2026 I tried in my Language [Zeru](https://github.com/Miguevrgo/Zeru).
+- I have also tried to complete some years, mostly in Rust or [Zeru](https://github.com/Miguevrgo/Zeru).
 
 ## Benchmarks
 
-Run `cargo run --release` from the repository root to benchmark all years,
-`cargo run --release -- 2023` to benchmark 2023, or `cargo run --release -- 2023 5`
-for its day 5. The 2023 benchmarks use `c++` (override with `CXX`) to compile with
-`-std=c++17 -O3 -march=native -flto`. 2021 is written in Zeru: `2021/src/main.zr`,
-built with `zeru run --release-fast` (override with `ZERU`), times each day in
-process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
-`2021/src` prints day 1's answers (no day for all).
+Run `cargo run --release` from the repository root to run the benchmark.
+Run `zeru run --release-safe main.zr -- DD` inside zeru years to get the result.
 
 ## 2026
 
@@ -37,6 +29,7 @@ process and reports the median of up to 101 runs. `zeru run main.zr -- 1` from
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Source](2026/src/day09.zr) | 371 |
 | 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | [Source](2026/src/day10.zr) | 26680 |
 | 11 | [Sprawling Warehouse](https://adventofcode.com/2026/day/11) | [Source](2026/src/day11.zr) | 1180 |
+| 12 | [Unfathomable Workshop](https://adventofcode.com/2026/day/12) | [Source](2026/src/day12.zr) | 3140 |
 
 ## 2025
 
