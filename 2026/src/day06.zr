@@ -60,8 +60,12 @@ fn grid_pos(
 fn rotate(pos: (i32, i32), mode: i32) (i32, i32) {
     var x = if (mode & 4) != 0 { pos.1 } else { pos.0 };
     var y = if (mode & 4) != 0 { pos.0 } else { pos.1 };
-    if (mode & 1) != 0 { x = -x; }
-    if (mode & 2) != 0 { y = -y; }
+    if (mode & 1) != 0 {
+        x = -x;
+    }
+    if (mode & 2) != 0 {
+        y = -y;
+    }
     return (x, y);
 }
 
@@ -102,8 +106,10 @@ fn part2(graph: &HashMap<i32, Vec<i32>>, corners: &[i32]) (i32, i32) {
         const shift_y = 30 - a1.1;
         const a2 = rotate(p2, mode);
         const a3 = rotate(p3, mode);
-        if a2.0 + shift_x == 29 && a2.1 + shift_y == 59
-            && a3.0 + shift_x == 56 && a3.1 + shift_y == 35
+        if a2.0 + shift_x == 29
+            && a2.1 + shift_y == 59
+            && a3.0 + shift_x == 56
+            && a3.1 + shift_y == 35
         {
             const out = rotate(target, mode);
             return (out.0 + shift_x, out.1 + shift_y);

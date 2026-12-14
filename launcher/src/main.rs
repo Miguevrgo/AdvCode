@@ -42,6 +42,7 @@ fn main() {
         measure(9, year2022::day09::run);
         measure(10, year2022::day10::run);
         measure(12, year2022::day12::run);
+        measure(21, year2022::day12::run);
     }
 
     if wants("2023") {

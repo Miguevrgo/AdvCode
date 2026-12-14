@@ -105,6 +105,7 @@ Run `zeru run --release-safe main.zr -- DD` inside zeru years to get the result.
 | 9 | [Rope Bridge](https://adventofcode.com/2022/day/9) | [Source](2022/src/day09.rs) | 490 |
 | 10 | [Cathode-Ray Tube](https://adventofcode.com/2022/day/10) | [Source](2022/src/day10.rs) | 11 |
 | 12 | [Hill Climbing Algorithm](https://adventofcode.com/2022/day/12) | [Source](2022/src/day12.rs) | 114 |
+| 21 | [Monkey Math](https://adventofcode.com/2022/day/21) | [Source](2022/src/day21.rs) | 105 |
 
 ## 2021
 
